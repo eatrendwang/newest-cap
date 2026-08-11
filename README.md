@@ -89,21 +89,105 @@ Frontend dev server runs at **http://localhost:5173** and proxies `/api` and `/h
 
 ### Testing
 
-The test suites isolate external services, so they do not send email or call an LLM,
-Crossref, or Semantic Scholar.
+#### Approach
+
+Both apps are layered specifically to keep business logic testable in isolation:
+`routers` (HTTP) → `services` (business logic) → `repositories`/`external` (persistence and
+third‑party APIs) on the backend, and `components` → `hooks`/`context` → `services` on the
+frontend. This means most tests exercise a single layer with its neighbours mocked, rather
+than needing the whole stack running.
+
+The suite includes **unit tests** for individual functions and components, along with 
+**integration tests** that exercise a full request path in-process — using FastAPI's 
+`TestClient` on the backend and React Testing Library rendering full component trees on the 
+frontend. Every test file covers both the happy path and failure/edge cases, including 
+invalid input, missing data, provider errors, and empty states.
+
+External services are never called from tests but instead are mocked or stubbed:
+
+| Dependency | How it's isolated |
+|---|---|
+| OpenAI / DeepSeek (LLM calls) | `SimpleNamespace` fake clients / `monkeypatch` swap `get_llm_client_and_model` |
+| Crossref / Semantic Scholar | `httpx.AsyncClient` replaced with an in-memory `FakeAsyncClient` returning canned `FakeResponse` payloads |
+| SMTP email | `send_smtp_email` monkeypatched to a no-op |
+| Database | Each test gets an isolated temp SQLite file via an autouse `conftest.py` fixture; cache and CAPTCHA stores are cleared before and after every test |
+
+This project does **not** include true end-to-end tests that hit a live Crossref/Semantic 
+Scholar or a running Docker stack over the network. This is a deliberate scope trade-off. 
+Real external calls would make CI flaky, due to rate limits and network availability, and 
+non-deterministic.
+
+Instead, `test_api.py`/`test_auth_api.py` on the backend and the component tests on the 
+frontend give integration-level confidence. Full upload to verify to report and login to 
+register to profile flows are exercised in-process, without leaving the machine running 
+the tests.
+
+`test_file_parser.py`'s PDF tests use a real sample PDF when present under `/pdfs`. 
+They fall back to a synthetically generated one so the suite still runs in CI or on a fresh clone.
+
+#### Backend (pytest)
 
 ```bash
-# Backend unit and API integration tests with coverage
 cd backend
-pytest
-
-# Frontend component and service tests
-cd frontend
-npm test
-
-# Frontend coverage report
-npm run test:coverage
+pytest                 # runs the full suite with coverage (see backend/pytest.ini)
+pytest --no-cov        # skip the coverage gate while iterating locally
 ```
+
+
+| Test file | What it covers |
+|---|---|
+| `test_api.py`, `test_auth_api.py` | End-to-end request flows via FastAPI `TestClient`: upload→verify→report, login/register/profile/password-reset, and the 400/404 error paths |
+| `test_citation_parser.py` | APA/IEEE/Vancouver/Harvard parsing, PDF-glued references, numbered-list false positives (sad path) |
+| `test_claim_extractor.py`, `test_llm_checkers.py` | LLM prompt construction, JSON parsing, retry-on-empty-response backoff, provider errors |
+| `test_external_lookups.py` | Crossref/Semantic Scholar lookup, matched vs. unmatched results |
+| `test_claim_citation_check.py`, `test_citation_inheritance.py`, `test_warning_flagging.py` | Core verification business logic: similarity assessment, citation inheritance across sentences, severity escalation rules |
+| `test_file_parser.py`, `test_parser.py`, `test_preprocessor.py` | Upload validation (rejects unsupported types), PDF/DOCX/TXT extraction, text cleaning |
+| `test_cache_repo.py`, `test_repositories.py` | Cache TTL/eviction, session and user persistence round-trips |
+| `test_orchestrator.py`, `test_report_builder.py`, `test_output_structurer.py` | Pipeline wiring, streamed verification events, report summary statistics |
+
+Together, these tests cover **data validation** (`test_api.py` rejects empty text and unknown session IDs), **business logic** (citation inheritance across sentences, warning severity escalation, claim–citation matching), and **error handling** (LLM provider failures, malformed responses, unsupported file types).
+
+**Race conditions are not explicitly tested.** The backend uses a single SQLite file behind 
+synchronous repository calls and an in-process dict for the cache, so concurrency tests were 
+not prioritised given the request pattern this project handles. This is a known gap rather 
+than an oversight, and concurrent access tests (e.g. simultaneous `cache_repo.set` calls) 
+would be the next addition if the project continued.
+
+#### Frontend (Vitest + React Testing Library)
+
+```bash
+cd frontend
+npm test                # runs the full suite once (vitest run)
+npm run test:watch      # re-runs on file changes
+npm run test:coverage   # runs with a coverage report
+```
+
+
+| Test file | What it covers |
+|---|---|
+| `Auth.test.jsx` | Login/registration form validation and submission |
+| `AppShell.test.jsx` | Layout/navigation rendering |
+| `AppContext.test.jsx`, `useVerificationFlow.test.jsx` | Global auth/theme state and the verification-flow hook |
+| `HomeView.test.jsx` | Text/file input validation, sample-document loading, run-verification submission |
+| `HistoryView.test.jsx` | Pagination of past sessions |
+| `ProcessingView.test.jsx`, `ProfileModal.test.jsx` | Progress-step rendering, profile field editing |
+| `CombinedVerificationView.test.jsx` | Full report: tab navigation, severity filtering, clicking a document highlight to select the matching claim |
+| `WarningsSection.test.jsx` | Empty state, per-warning severity badge, expand/collapse of What/Why/How guidance, click-to-select, default copy fallback |
+| `CitationsReportSection.test.jsx` | Bibliographic field rendering, DOI link vs. "No DOI detected", Crossref/Semantic Scholar/not-found status badges, click-to-select without the DOI link swallowing the click |
+| `DoiValidationSection.test.jsx` | Resolved/missing/invalid DOI states, keyboard (`Enter`) and click activation, compact-mode copy |
+| `MetadataCheckSection.test.jsx` | Field-by-field comparison table, "not found" state, Semantic Scholar fallback notice, compact-mode row truncation |
+| `VerificationDetailDrawer.test.jsx` | Claim vs. citation detail rendering, Escape key / backdrop / close-button dismissal, missing-DOI and no-citation-linked states |
+| `analysisAdapter.test.js`, `api.test.js`, `citationReportModel.test.js`, `exportReport.test.js`, `reportHistory.test.js`, `severity.test.js` | Data-shaping and service-layer logic feeding the components above |
+
+
+**Known gaps:** `App.jsx` (top-level shell), `Header.jsx`/`Footer.jsx` (static layout), and
+the unmodified shadcn/ui primitives (`button.jsx`, `card.jsx`) remain untested. These are
+either thin composition/static markup or third-party-derived components we did not author
+logic for, so we prioritised the interactive report/verification components instead.
+`ReportSidePanel.jsx` and a few report subsections (`GuidanceSection.jsx`,
+`ReportSummarySection.jsx`) are also still low-coverage and would be the next candidates.
+
+**Environment noise:** Running the test suite prints an error reading `Not implemented: window.scrollTo` from jsdom for a few tests, specifically `HistoryView` and `CombinedVerificationView`. This happens because jsdom, the simulated browser environment used by Vitest, does not implement real browser scrolling, so any code that calls `window.scrollTo` triggers this message. The error is harmless: it is printed to `stderr` as a warning, but it does not cause any test to fail.
 
 GitHub Actions runs both suites and verifies the production frontend build on every push
 and pull request.
