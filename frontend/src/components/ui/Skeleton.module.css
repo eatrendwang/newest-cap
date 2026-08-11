@@ -1,0 +1,125 @@
+@keyframes shimmer {
+  from { background-position: -200% 0; }
+  to   { background-position:  200% 0; }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.line {
+  height: 11px;
+  border-radius: 6px;
+  margin-bottom: 8px;
+  background: linear-gradient(
+    90deg,
+    var(--color-border) 25%,
+    var(--color-muted-light) 50%,
+    var(--color-border) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite linear;
+}
+
+[data-theme='dark'] .line {
+  background: linear-gradient(
+    90deg,
+    rgba(255,255,255,0.05) 25%,
+    rgba(255,255,255,0.1)  50%,
+    rgba(255,255,255,0.05) 75%
+  );
+  background-size: 200% 100%;
+}
+
+.card {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 13px 14px;
+}
+
+[data-theme='dark'] .card {
+  background: linear-gradient(145deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.01) 100%);
+  border-color: rgba(255,255,255,0.07);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.statGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.statCard {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+[data-theme='dark'] .statCard {
+  background: rgba(255,255,255,0.02);
+  border-color: rgba(255,255,255,0.07);
+}
+
+/* ── Tab loading state ────────────────────────────────────── */
+.tabLoading {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  animation: fadeUp 0.3s ease;
+}
+
+.tabLoadingHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 2px 16px;
+}
+
+.spinner {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--color-primary-border);
+  border-top-color: var(--color-primary);
+  animation: spin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+
+[data-theme='dark'] .spinner {
+  border-color: rgba(96,165,250,0.2);
+  border-top-color: #60a5fa;
+}
+
+.tabLoadingLabel {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--color-primary);
+  font-family: var(--font-mono);
+}
+
+[data-theme='dark'] .tabLoadingLabel { color: #93c5fd; }
+
+.tabLoadingSubtext {
+  margin: 0 0 12px 28px;
+  font-size: 11px;
+  color: var(--color-muted);
+  font-style: italic;
+}
+
+@media (max-width: 600px) {
+  .statGrid { grid-template-columns: repeat(2, 1fr); }
+}

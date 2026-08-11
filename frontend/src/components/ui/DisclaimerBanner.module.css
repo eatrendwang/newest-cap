@@ -1,0 +1,31 @@
+.banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-primary-border);
+  background: var(--color-primary-light);
+  color: #1e40af;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--color-primary);
+}
+
+.banner strong {
+  font-weight: 600;
+}
+
+@media (max-width: 520px) {
+  .banner {
+    gap: 9px;
+    padding: 11px 12px;
+    font-size: 13px;
+  }
+}
+

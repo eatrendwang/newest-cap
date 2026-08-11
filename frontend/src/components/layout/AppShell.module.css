@@ -1,0 +1,344 @@
+/* ─── Root shell ──────────────────────────────────────────── */
+.shell {
+  width: 100%;
+  min-width: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+}
+
+/* ─── Body: everything right of the sidebar ─────────────── */
+.body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  margin-left: 54px;
+}
+
+/* ─── Minimal top bar ─────────────────────────────────────── */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 22px 0 20px;
+  background: var(--header-bg);
+  border-bottom: 1px solid var(--color-border);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  flex-shrink: 0;
+}
+
+.topbarBrand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.topbarTitle {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--header-title);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.healthDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.healthOk  { background: var(--color-success); }
+.healthDown { background: var(--color-amber); }
+
+/* ─── LLM status indicators ──────────────────────────────── */
+.llmStatus {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.llmBadge {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.llmDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.llmOk   { background: var(--color-success, #22c55e); }
+.llmDown { background: #ef4444; }
+.llmGray { background: var(--color-muted, #94a3b8); }
+
+.llmPulse {
+  animation: llmPulseAnim 1.2s ease-in-out infinite;
+}
+
+@keyframes llmPulseAnim {
+  0%, 100% { opacity: 0.3; }
+  50%       { opacity: 1; }
+}
+
+.llmLabel {
+  font-size: 11px;
+  font-family: var(--font-mono);
+  color: var(--color-muted);
+  letter-spacing: 0.01em;
+}
+
+/* ─── Main content ────────────────────────────────────────── */
+.main {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ─── Mobile bottom nav ────────────────────────────────────── */
+.mobileNav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 43;
+  height: var(--mobile-nav-height);
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--header-bg);
+  border-top: 1px solid var(--color-border);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  align-items: stretch;
+  display: none;
+}
+
+.mobileNavBtn {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 5px 2px 4px;
+  border: none;
+  background: transparent;
+  color: var(--sidebar-icon);
+  font-size: 11px;
+  font-weight: 500;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.mobileNavBtn:disabled { opacity: 0.3; cursor: not-allowed; }
+.mobileNavBtnActive { color: var(--color-primary); font-weight: 600; }
+
+.mobileNavAvatar {
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
+  color: #fff;
+  font-size: 8px;
+  font-weight: 700;
+}
+
+/* ─── Mobile account menu ─────────────────────────────────── */
+.mobileAccountBackdrop,
+.mobileAccountPanel {
+  display: none;
+}
+
+/* ─── Responsive ─────────────────────────────────────────── */
+@media (max-width: 700px) {
+  .body {
+    margin-left: 0;
+    padding-bottom: var(--mobile-nav-height);
+  }
+
+  .topbar {
+    padding-inline: var(--page-gutter);
+  }
+
+  .mobileNav { display: flex; }
+
+  .mobileAccountBackdrop {
+    position: fixed;
+    inset: 0 0 var(--mobile-nav-height);
+    z-index: 41;
+    display: block;
+    border: none;
+    border-radius: 0;
+    background: rgba(2, 6, 23, 0.48);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+  }
+
+  .mobileAccountPanel {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(var(--mobile-nav-height) + 10px);
+    z-index: 42;
+    display: block;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    background: var(--color-card);
+    color: var(--color-text);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .mobileAccountHeader {
+    min-width: 0;
+    padding: 14px 14px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .mobileAccountIdentity {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .mobileAvatar {
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .mobileAccountLabel,
+  .mobileUsername {
+    display: block;
+  }
+
+  .mobileAccountLabel {
+    margin-bottom: 1px;
+    color: var(--color-muted);
+    font-size: 10.5px;
+    font-weight: 500;
+  }
+
+  .mobileUsername {
+    overflow: hidden;
+    color: var(--color-text);
+    font-size: 13px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mobileCloseBtn {
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--color-muted);
+  }
+
+  .mobileCloseBtn:hover {
+    background: var(--header-btn-hover-bg);
+    color: var(--color-text);
+  }
+
+  .mobileAccountActions {
+    padding: 6px;
+    display: grid;
+    gap: 2px;
+  }
+
+  .mobileAccountAction {
+    width: 100%;
+    min-height: 52px;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--color-text);
+    text-align: left;
+  }
+
+  .mobileAccountAction:hover {
+    background: var(--header-btn-hover-bg);
+  }
+
+  .mobileAccountAction > svg {
+    flex: 0 0 auto;
+    color: var(--color-muted);
+  }
+
+  .mobileAccountAction span,
+  .mobileAccountAction strong,
+  .mobileAccountAction small {
+    display: block;
+  }
+
+  .mobileAccountAction strong {
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .mobileAccountAction small {
+    margin-top: 1px;
+    color: var(--color-muted);
+    font-size: 10.5px;
+    font-weight: 400;
+  }
+
+  .mobileLogoutAction,
+  .mobileLogoutAction > svg,
+  .mobileLogoutAction small {
+    color: #ef4444;
+  }
+
+  .mobileLogoutAction:hover {
+    background: rgba(239, 68, 68, 0.08);
+  }
+}
+
+@media (max-width: 420px) {
+  .llmStatus { gap: 12px; }
+  .llmLabel { display: none; }
+  .llmDot { width: 7px; height: 7px; }
+}

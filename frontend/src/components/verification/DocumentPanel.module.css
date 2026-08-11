@@ -1,0 +1,220 @@
+.page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - 48px);
+  overflow: hidden;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 18px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-card);
+  flex-shrink: 0;
+}
+
+[data-theme='dark'] .toolbar {
+  background: rgba(255,255,255,0.02);
+}
+
+.docLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+}
+
+.body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 28px 32px 32px;
+}
+
+.content {
+  width: 100%;
+  max-width: 620px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.plainText {
+  margin: 0;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--color-text);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.annotated {
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--color-text);
+  animation: fadeInDoc 0.45s ease;
+}
+
+@keyframes fadeInDoc {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* Loading placeholder when file text not yet available */
+.loadingPlaceholder {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.loadingPlaceholderLine {
+  height: 13px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--color-border) 25%, var(--color-muted-light) 50%, var(--color-border) 75%);
+  background-size: 200% 100%;
+  animation: shimmerDoc 1.5s infinite linear;
+}
+
+[data-theme='dark'] .loadingPlaceholderLine {
+  background: linear-gradient(90deg, rgba(255,255,255,0.05) 25%, rgba(255,255,255,0.09) 50%, rgba(255,255,255,0.05) 75%);
+  background-size: 200% 100%;
+}
+
+@keyframes shimmerDoc {
+  from { background-position: -200% 0; }
+  to   { background-position:  200% 0; }
+}
+
+
+.annotated :global(.doc-hl) {
+  border-radius: 3px;
+  padding: 1px 3px;
+  cursor: pointer;
+  color: inherit !important;
+}
+
+.annotated :global(.doc-hl--needs_checking) {
+  background: rgba(239, 68, 68, 0.25) !important;
+}
+
+.annotated :global(.doc-hl--possible_issue) {
+  background: rgba(245, 158, 11, 0.25) !important;
+}
+
+.annotated :global(.doc-hl--ok) {
+  background: rgba(34, 197, 94, 0.25) !important;
+}
+
+.annotated :global(.doc-hl.doc-hl--selected) {
+  outline: 2px solid #f59e0b !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.25) !important;
+}
+
+.annotated :global(.doc-hl--needs_checking.doc-hl--selected) {
+  outline-color: #fca5a5 !important;
+  box-shadow: 0 0 0 4px rgba(252, 165, 165, 0.35) !important;
+}
+
+.annotated :global(.doc-hl--possible_issue.doc-hl--selected) {
+  outline-color: #fcd34d !important;
+  box-shadow: 0 0 0 4px rgba(252, 211, 77, 0.35) !important;
+}
+
+.annotated :global(.doc-hl--ok.doc-hl--selected) {
+  outline-color: #86efac !important;
+  box-shadow: 0 0 0 4px rgba(134, 239, 172, 0.35) !important;
+}
+
+.hintBar {
+  flex-shrink: 0;
+  padding: 8px 20px;
+  font-size: 11px;
+  color: var(--color-muted);
+  background: var(--color-card);
+  border-top: 1px solid var(--color-border);
+}
+
+/* Responsive layout */
+.content,
+.annotated {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.annotated :global(table) {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.annotated :global(img) {
+  height: auto;
+}
+
+@media (max-width: 1024px) {
+  .page {
+    height: 100%;
+  }
+
+  .content {
+    max-width: 760px;
+  }
+}
+
+@media (max-width: 600px) {
+  .toolbar {
+    align-items: flex-start;
+    padding: 9px var(--page-gutter);
+  }
+
+  .docLabel {
+    min-width: 0;
+  }
+
+  .docLabel:first-child {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .docLabel:last-child {
+    display: none;
+  }
+
+  .body {
+    padding: 18px var(--page-gutter) 22px;
+  }
+
+  .plainText,
+  .annotated {
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .hintBar {
+    padding: 8px var(--page-gutter);
+    line-height: 1.4;
+  }
+}
+
+@media (max-width: 380px) {
+  .body {
+    padding-top: 14px;
+    padding-bottom: 18px;
+  }
+
+  .plainText,
+  .annotated {
+    font-size: 12.5px;
+  }
+}

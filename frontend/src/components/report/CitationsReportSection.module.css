@@ -1,0 +1,117 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.card {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-card);
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.card:hover {
+  border-color: #93c5fd;
+}
+
+.cardSelected {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
+}
+
+.cardTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.raw {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.title {
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: var(--color-muted);
+  line-height: 1.45;
+}
+
+.fields {
+  display: grid;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+}
+
+.fieldRow {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 8px;
+  font-size: 12px;
+  align-items: start;
+}
+
+.fieldLabel {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-muted);
+}
+
+.doiLink {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  word-break: break-all;
+}
+
+.noDoi {
+  font-size: 12px;
+  color: var(--color-muted);
+  font-style: italic;
+}
+
+.messages {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  font-size: 11px;
+  color: #92400e;
+  line-height: 1.45;
+}
+
+.messages li {
+  margin-bottom: 2px;
+}
+
+/* Responsive layout */
+.card,
+.cardTop,
+.raw,
+.title,
+.fieldRow > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+  .cardTop {
+    flex-wrap: wrap;
+  }
+
+  .fieldRow {
+    grid-template-columns: 62px minmax(0, 1fr);
+  }
+}
+

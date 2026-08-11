@@ -1,0 +1,19 @@
+.view {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Stacked report panels use the browser document as their mobile scroll container.
+   Keeping overflow on this auto-height flex item creates a scroll container
+   without a reliable scroll range and traps touch gestures at its boundary. */
+@media (max-width: 1024px) {
+  .view {
+    flex: none;
+    overflow: visible;
+    overscroll-behavior-y: auto;
+  }
+}

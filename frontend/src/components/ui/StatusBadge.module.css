@@ -1,0 +1,51 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  font-family: var(--font-mono);
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.ok {
+  background: var(--color-success-light);
+  color: var(--color-success-dark);
+  border-color: #86efac;
+}
+
+.check {
+  background: var(--color-amber-light);
+  color: #92400e;
+  border-color: var(--color-amber-border);
+}
+
+.muted {
+  background: var(--color-bg);
+  color: var(--color-muted);
+  border-color: var(--color-border);
+}
+
+.info {
+  background: var(--color-primary-light);
+  color: #1e40af;
+  border-color: var(--color-primary-border);
+}
+
+.error {
+  background: #fef2f2;
+  color: #991b1b;
+  border-color: #fecaca;
+}
+
+@media (max-width: 420px) {
+  .badge {
+    padding-inline: 8px;
+    white-space: normal;
+    text-align: center;
+  }
+}
+

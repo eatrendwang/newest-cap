@@ -1,0 +1,47 @@
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.label {
+  font-size: 12px;
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  font-size: 12px;
+  font-family: var(--font-mono);
+  color: var(--color-muted);
+}
+
+.chipAvailable {
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  border-color: rgba(37, 99, 235, 0.25);
+}
+
+.soon {
+  font-size: 10px;
+  opacity: 0.7;
+}
+
+@media (max-width: 520px) {
+  .row {
+    align-items: flex-start;
+  }
+
+  .label {
+    width: 100%;
+  }
+}
+
